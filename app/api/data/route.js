@@ -50,8 +50,16 @@ function storageError(error) {
 }
 
 export async function GET(request) {
-  if (!passcodeMatches(request.headers.get('x-pass') || '')) return unauthorized();
+  const givenPass = request.headers.get('x-pass') || '';
+  console.log('GET called - passcode provided:', givenPass ? 'YES' : 'NO');
+  console.log('APP_PASSCODE env set:', process.env.APP_PASSCODE ? 'YES' : 'NO');
 
+  if (!passcodeMatches(givenPass)) {
+    console.log('Passcode match FAILED');
+    return unauthorized();
+  }
+
+  console.log('Passcode match SUCCESS');
   try {
     const supabase = getSupabase();
     console.log('Supabase GET query running...');
